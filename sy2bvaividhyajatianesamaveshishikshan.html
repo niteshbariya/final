@@ -548,6 +548,98 @@
         }
         .msg-error { background-color: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
         .msg-info { background-color: #dcfce7; color: #166534; border: 1px solid #4ade80; }
+
+        /* Setup Screen Styles */
+        #setupScreen {
+            max-width: 520px;
+            margin: 15px auto;
+            background: var(--card-gradient);
+            padding: 24px;
+            border-radius: 16px;
+            border: 1.5px solid var(--border-color);
+            text-align: center;
+        }
+        .progress-info-box {
+            background: var(--container-bg);
+            padding: 16px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border-color);
+            margin-bottom: 18px;
+            font-size: 14.5px;
+            line-height: 1.7;
+        }
+        .progress-bar-wrap {
+            width: 100%;
+            height: 10px;
+            background: var(--border-color);
+            border-radius: 99px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #2563eb);
+            border-radius: 99px;
+            transition: width 0.4s ease;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #2563eb;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: 800;
+            text-align: center;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            font-family: inherit;
+        }
+        .quick-btns-wrap {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .quick-btn {
+            padding: 6px 13px;
+            border-radius: 8px;
+            border: 1.5px solid #3b82f6;
+            background: var(--container-bg);
+            color: var(--heading-color);
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .quick-btn:hover {
+            background: #2563eb;
+            color: #ffffff;
+        }
+        .btn-logout {
+            margin-top: 14px;
+            background: transparent;
+            border: none;
+            color: #ef4444;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 13px;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-logout:hover { text-decoration: underline; }
+        .cumulative-banner {
+            margin-top: 16px;
+            padding: 14px;
+            border-radius: 10px;
+            background: var(--container-bg);
+            border: 1.5px dashed #2563eb;
+            font-size: 14px;
+            line-height: 1.6;
+        }
     </style>
 </head>
 <body>
@@ -597,9 +689,40 @@
                 <input type="text" id="otpInput" placeholder="૪ અંક OTP" maxlength="4" style="text-align: center; font-size: 20px; letter-spacing: 5px; font-weight: 800;">
             </div>
             <button id="verifyBtn" class="btn-gradient" onclick="verifyAndStart()" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%);">
-                <i class="fa-solid fa-unlock-keyhole"></i> OTP ચકાસો અને મોક ટેસ્ટ શરૂ કરો
+                <i class="fa-solid fa-unlock-keyhole"></i> OTP ચકાસો અને આગળ વધો
             </button>
         </div>
+    </section>
+
+    <!-- ૧.૫ પ્રશ્ન સંખ્યા પસંદગી સ્ક્રીન (એક જ વાર OTP પછી સીધું અહીં ખુલશે) -->
+    <section id="setupScreen" style="display: none;">
+        <div style="font-size: 32px; color: #10b981; margin-bottom: 6px;">
+            <i class="fa-solid fa-circle-user"></i>
+        </div>
+        <h2 style="color: var(--heading-color); font-size: 20px; font-weight: 900; margin-bottom: 4px;">
+            સ્વાગત છે, <span id="setupStudentName"></span>!
+        </h2>
+        <p style="font-size: 12.5px; color: var(--subheading-color); margin-bottom: 14px;" id="setupStudentEmail"></p>
+
+        <div id="progressInfoBox" class="progress-info-box">
+            <i class="fa-solid fa-spinner fa-spin"></i> તમારી અગાઉની પ્રગતિ તપાસાઈ રહી છે...
+        </div>
+
+        <div id="questionSelectBox" class="form-group" style="text-align: left;">
+            <label for="qCountInput" style="text-align: center; font-size: 14.5px;">
+                📝 અત્યારે તમે કેટલા પ્રશ્નોનો ટેસ્ટ આપવા માંગો છો?
+            </label>
+            <input type="number" id="qCountInput" min="1" max="100" value="25">
+            <div id="quickBtns" class="quick-btns-wrap"></div>
+        </div>
+
+        <button id="startCustomQuizBtn" class="btn-gradient" onclick="startCustomQuiz()" disabled>
+            <i class="fa-solid fa-play"></i> પસંદ કરેલ પ્રશ્નોનો ટેસ્ટ શરૂ કરો
+        </button>
+
+        <button class="btn-logout" onclick="logoutStudent()">
+            <i class="fa-solid fa-right-from-bracket"></i> બીજા વિદ્યાર્થી તરીકે લૉગિન કરો (Logout)
+        </button>
     </section>
 
     <!-- ૨. મોક ટેસ્ટ સ્ક્રીન (ઉપર પ્રશ્ન અને વિકલ્પ, નીચે પેલેટ) -->
@@ -637,7 +760,7 @@
             <!-- Bottom Section: Question Palette, Status Legend & Submit Button -->
             <div class="palette-bottom-card">
                 <div class="palette-title">
-                    <span><i class="fa-solid fa-table-cells"></i> પ્રશ્ન પેલેટ (૧૦૦ પ્રશ્નોની સ્થિતિ)</span>
+                    <span><i class="fa-solid fa-table-cells"></i> <span id="paletteTitleText">પ્રશ્ન પેલેટ</span></span>
                     <span id="answeredCountBadge" style="font-size: 12px; background: #10b981; color: white; padding: 4px 10px; border-radius: 12px;">0 / 100 પૂર્ણ</span>
                 </div>
 
@@ -688,6 +811,16 @@
                     <div>લીધેલો સમય</div>
                     <div style="font-size: 15px; font-weight: 900; margin-top: 2px;" id="resTime">00:00</div>
                 </div>
+            </div>
+
+            <div id="cumulativeStatusBox" class="cumulative-banner">
+                <i class="fa-solid fa-spinner fa-spin"></i> Google Sheet માં પરિણામ સેવ થઈ રહ્યું છે...
+            </div>
+
+            <div style="margin-top: 14px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+                <button id="continueNextPhaseBtn" class="btn-gradient" onclick="goBackToSetup()" style="max-width: 300px; background: linear-gradient(135deg, #059669 0%, #10b981 100%);">
+                    <i class="fa-solid fa-forward"></i> આગળના બાકી પ્રશ્નોનો ટેસ્ટ આપો
+                </button>
             </div>
         </div>
 
@@ -1928,11 +2061,51 @@ const questions = [
   }
 ];
 
+const TEST_FILE_NAME = "sy2b.html";
+const TEST_SUBJECT = "ડી.એલ.એડ્. દ્વિતીય વર્ષ — કોર્સ : 2 (બ) વૈવિધ્ય, જાતિ અને સમાવેશી શિક્ષણ";
+const REPO_NAME = "final";
+const TEST_UPLOAD_DATE = "2026-12-02";
+
 let studentName = "", studentPhone = "", studentEmail = "";
+let activeQuestions = [];
+let startIndex = 0; // જ્યાંથી પ્રશ્નો ચાલુ થશે (0 = પ્રશ્ન 1, 50 = પ્રશ્ન 51)
+let prevCorrectCount = 0;
+let isFreshRestart = false;
 let currentQ = 0;
-let userAnswers = new Array(questions.length).fill(null);
-let flaggedQuestions = new Array(questions.length).fill(false);
+let userAnswers = [];
+let flaggedQuestions = [];
 let startTime, timerInterval;
+
+/* પેજ લોડ થાય ત્યારે ચેક કરો કે વિદ્યાર્થીએ અગાઉ OTP થી લૉગિન કરેલ છે કે નહીં */
+window.onload = function() {
+    try {
+        const saved = localStorage.getItem("mockTestStudent");
+        if (saved) {
+            const u = JSON.parse(saved);
+            if (u && u.name && u.phone && u.email) {
+                studentName = u.name;
+                studentPhone = u.phone;
+                studentEmail = u.email;
+                openSetupScreen();
+            }
+        }
+    } catch (e) {
+        localStorage.removeItem("mockTestStudent");
+    }
+};
+
+function logoutStudent() {
+    if (confirm("શું આપ Logout કરીને બીજા વિદ્યાર્થી તરીકે લૉગિન કરવા માંગો છો?")) {
+        localStorage.removeItem("mockTestStudent");
+        location.reload();
+    }
+}
+
+function goBackToSetup() {
+    document.getElementById("resultScreen").style.display = "none";
+    openSetupScreen();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 
 function toggleDarkMode() {
     document.body.classList.toggle("dark-mode");
@@ -1949,7 +2122,7 @@ function showNotice(msg, type = "info") {
     setTimeout(() => { box.style.display = "none"; }, 6000);
 }
 
-/* ૧. ઑથેન્ટિકેશન & OTP */
+/* ૧. ઑથેન્ટિકેશન & OTP (એક જ વાર) */
 function requestOTP() {
     studentName = document.getElementById("name").value.trim();
     studentPhone = document.getElementById("phone").value.trim();
@@ -2009,23 +2182,154 @@ function verifyAndStart() {
     .then(res => res.json())
     .then(data => {
         if (data.status === "success" && data.verified) {
-            document.getElementById("loginScreen").style.display = "none";
-            document.getElementById("quizScreen").style.display = "block";
-            initQuestionPalette();
-            startTime = new Date();
-            timerInterval = setInterval(updateTimer, 1000);
-            loadQuestion();
+            // એક જ વાર OTP: બ્રાઉઝરમાં વિદ્યાર્થીની વિગત સેવ કરી દેવી
+            localStorage.setItem("mockTestStudent", JSON.stringify({
+                name: studentName,
+                phone: studentPhone,
+                email: studentEmail
+            }));
+            openSetupScreen();
         } else {
             showNotice("ખોટો OTP અથવા સમય વીતી ગયો છે! ફરી ચકાસો.", "error");
             vBtn.disabled = false;
-            vBtn.innerHTML = '<i class="fa-solid fa-unlock-keyhole"></i> OTP ચકાસો અને મોક ટેસ્ટ શરૂ કરો';
+            vBtn.innerHTML = '<i class="fa-solid fa-unlock-keyhole"></i> OTP ચકાસો અને આગળ વધો';
         }
     })
     .catch(() => {
         showNotice("ચકાસણીમાં ભૂલ થઈ. ફરી પ્રયાસ કરો.", "error");
         vBtn.disabled = false;
-        vBtn.innerHTML = '<i class="fa-solid fa-unlock-keyhole"></i> OTP ચકાસો અને મોક ટેસ્ટ શરૂ કરો';
+        vBtn.innerHTML = '<i class="fa-solid fa-unlock-keyhole"></i> OTP ચકાસો અને આગળ વધો';
     });
+}
+
+/* ૧.૫ પ્રશ્ન સંખ્યા પસંદગી સ્ક્રીન */
+function openSetupScreen() {
+    // જો કુલ પ્રશ્નો ૫૦ કે તેથી ઓછા હોય, તો તબક્કા પૂછ્યા વગર સીધો જ આખો ટેસ્ટ શરૂ થઈ જશે
+    if (questions.length <= 50) {
+        startIndex = 0;
+        isFreshRestart = true;
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("setupScreen").style.display = "none";
+        document.getElementById("resultScreen").style.display = "none";
+        document.getElementById("qCountInput").value = questions.length;
+        startCustomQuiz();
+        return;
+    }
+
+    document.getElementById("loginScreen").style.display = "none";
+    document.getElementById("quizScreen").style.display = "none";
+    document.getElementById("resultScreen").style.display = "none";
+    document.getElementById("setupScreen").style.display = "block";
+
+    document.getElementById("setupStudentName").innerText = studentName;
+    document.getElementById("setupStudentEmail").innerText = `📧 ${studentEmail} | 📱 ${studentPhone}`;
+
+    const infoBox = document.getElementById("progressInfoBox");
+    const startBtn = document.getElementById("startCustomQuizBtn");
+    const quickDiv = document.getElementById("quickBtns");
+    const qInput = document.getElementById("qCountInput");
+
+    infoBox.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Google Sheet માંથી તમારી પ્રગતિ તપાસાઈ રહી છે...';
+    startBtn.disabled = true;
+    quickDiv.innerHTML = "";
+
+    fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+            action: "getTestProgress",
+            email: studentEmail,
+            testFileName: TEST_FILE_NAME
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        const total = questions.length;
+        const completed = Math.min(total, Number(data.completedCount) || 0);
+        const remaining = total - completed;
+        const pctDone = Math.round((completed / total) * 100);
+        prevCorrectCount = Number(data.cumulativeCorrect) || 0;
+
+        if (remaining <= 0) {
+            isFreshRestart = true;
+            startIndex = 0;
+            prevCorrectCount = 0;
+            infoBox.innerHTML = `
+                🎉 <strong>અભિનંદન!</strong> તમે આ ટેસ્ટના બધા જ <strong>${total} પ્રશ્નો</strong> પૂર્ણ કરી દીધા છે.<br>
+                અગાઉનું કુલ પરિણામ: <strong style="color:#10b981;">${data.cumulativeCorrect} / ${total} (${data.finalPercent})</strong>
+                <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width: 100%;"></div></div>
+                <div style="margin-top: 8px; color: #2563eb; font-weight: 700;">પ્રેક્ટિસ માટે ફરીથી પ્રશ્ન ૧ થી શરૂ કરી શકો છો:</div>
+            `;
+            qInput.min = 1;
+            qInput.max = total;
+            qInput.value = total;
+            [20, 25, 50, total].forEach(n => addQuickBtn(n, n === total ? `બધા (${total})` : `${n} પ્રશ્નો`));
+        } else {
+            isFreshRestart = false;
+            startIndex = completed;
+            infoBox.innerHTML = `
+                📚 કુલ પ્રશ્નો: <strong>${total}</strong> &nbsp;|&nbsp; પૂર્ણ: <strong style="color:#10b981;">${completed}</strong> &nbsp;|&nbsp; બાકી: <strong style="color:#ef4444;">${remaining}</strong>
+                <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width: ${pctDone}%;"></div></div>
+                <div style="margin-top: 8px; color: var(--heading-color); font-weight: 700;">
+                    👉 હવે તમારો ટેસ્ટ <strong>પ્રશ્ન ${startIndex + 1} થી</strong> ક્રમ મુજબ આગળ વધશે.
+                </div>
+            `;
+            qInput.min = 1;
+            qInput.max = remaining;
+            qInput.value = Math.min(25, remaining);
+            const presets = [10, 20, 25, 50, remaining].filter((v, i, a) => v >= 1 && v <= remaining && a.indexOf(v) === i);
+            presets.forEach(n => addQuickBtn(n, n === remaining ? `બાકી બધા (${n})` : `${n} પ્રશ્નો`));
+        }
+        startBtn.disabled = false;
+    })
+    .catch(() => {
+        isFreshRestart = false;
+        startIndex = 0;
+        prevCorrectCount = 0;
+        const total = questions.length;
+        infoBox.innerHTML = `📚 આ પ્રશ્નબેંકમાં કુલ <strong>${total} પ્રશ્નો</strong> છે.<br>તમે કેટલા પ્રશ્નો સાથે ટેસ્ટ આપવા માંગો છો તે નીચે લખો:`;
+        qInput.min = 1;
+        qInput.max = total;
+        qInput.value = 25;
+        [20, 25, 50, total].forEach(n => addQuickBtn(n, `${n} પ્રશ્નો`));
+        startBtn.disabled = false;
+    });
+}
+
+function addQuickBtn(num, label) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "quick-btn";
+    btn.innerText = label;
+    btn.onclick = () => {
+        document.getElementById("qCountInput").value = num;
+    };
+    document.getElementById("quickBtns").appendChild(btn);
+}
+
+function startCustomQuiz() {
+    const maxAllowed = questions.length - startIndex;
+    const count = parseInt(document.getElementById("qCountInput").value, 10);
+
+    if (isNaN(count) || count < 1 || count > maxAllowed) {
+        showNotice(`કૃપા કરીને ૧ થી ${maxAllowed} ની વચ્ચેનો સાચો નંબર દાખલ કરો.`, "error");
+        return;
+    }
+
+    activeQuestions = questions.slice(startIndex, startIndex + count);
+    userAnswers = new Array(activeQuestions.length).fill(null);
+    flaggedQuestions = new Array(activeQuestions.length).fill(false);
+    currentQ = 0;
+
+    document.getElementById("setupScreen").style.display = "none";
+    document.getElementById("quizScreen").style.display = "block";
+    document.getElementById("paletteTitleText").innerText = `પ્રશ્ન પેલેટ (પ્રશ્ન ${startIndex + 1} થી ${startIndex + activeQuestions.length})`;
+
+    initQuestionPalette();
+    startTime = new Date();
+    clearInterval(timerInterval);
+    timerInterval = setInterval(updateTimer, 1000);
+    loadQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 /* ૨. ટાઈમર */
@@ -2036,15 +2340,15 @@ function updateTimer() {
     document.getElementById("timerDisplay").innerText = `${mins}:${secs}`;
 }
 
-/* ૩. પ્રશ્ન પેલેટ (Question Palette 1-100) */
+/* ૩. પ્રશ્ન પેલેટ */
 function initQuestionPalette() {
     const container = document.getElementById("questionGridContainer");
     container.innerHTML = "";
-    for (let i = 0; i < questions.length; i++) {
+    for (let i = 0; i < activeQuestions.length; i++) {
         const pill = document.createElement("div");
         pill.className = "q-pill";
         pill.id = `qPill_${i}`;
-        pill.innerText = i + 1;
+        pill.innerText = startIndex + i + 1;
         pill.onclick = () => jumpToQuestion(i);
         container.appendChild(pill);
     }
@@ -2052,12 +2356,11 @@ function initQuestionPalette() {
 }
 
 function updatePaletteStats() {
-    let answered = 0;
-    for (let i = 0; i < questions.length; i++) {
+    for (let i = 0; i < activeQuestions.length; i++) {
         const pill = document.getElementById(`qPill_${i}`);
         if (!pill) continue;
         pill.className = "q-pill";
-        
+
         if (i === currentQ) {
             pill.classList.add("status-current");
         }
@@ -2065,11 +2368,10 @@ function updatePaletteStats() {
             pill.classList.add("status-flagged");
         } else if (userAnswers[i] !== null) {
             pill.classList.add("status-answered");
-            answered++;
         }
     }
     const totalAns = userAnswers.filter(a => a !== null).length;
-    document.getElementById("answeredCountBadge").innerText = `${totalAns} / ${questions.length} પૂર્ણ`;
+    document.getElementById("answeredCountBadge").innerText = `${totalAns} / ${activeQuestions.length} પૂર્ણ`;
 }
 
 function jumpToQuestion(idx) {
@@ -2080,12 +2382,12 @@ function jumpToQuestion(idx) {
 
 /* ૪. પ્રશ્ન લોડિંગ અને Flagging */
 function loadQuestion() {
-    const q = questions[currentQ];
-    document.getElementById("qProgress").innerText = `પ્રશ્ન ${currentQ + 1} / ${questions.length}`;
+    const q = activeQuestions[currentQ];
+    const realQNum = startIndex + currentQ + 1;
+    document.getElementById("qProgress").innerText = `પ્રશ્ન ${realQNum} / ${questions.length} (આ તબક્કો: ${currentQ + 1}/${activeQuestions.length})`;
     document.getElementById("unitBadge").innerText = `📘 ${q.unit}`;
     document.getElementById("questionText").innerText = q.q;
 
-    // Flag button update
     const flagBtn = document.getElementById("flagBtn");
     if (flaggedQuestions[currentQ]) {
         flagBtn.className = "btn-flag active-flag";
@@ -2110,8 +2412,8 @@ function loadQuestion() {
     });
 
     document.getElementById("prevBtn").style.visibility = (currentQ === 0) ? "hidden" : "visible";
-    document.getElementById("nextBtn").innerHTML = (currentQ === questions.length - 1) 
-        ? '<i class="fa-solid fa-flag-checkered"></i> કસોટી પૂર્ણ કરો' 
+    document.getElementById("nextBtn").innerHTML = (currentQ === activeQuestions.length - 1)
+        ? '<i class="fa-solid fa-flag-checkered"></i> કસોટી પૂર્ણ કરો'
         : 'આગળ <i class="fa-solid fa-arrow-right"></i>';
 
     updatePaletteStats();
@@ -2135,7 +2437,7 @@ function prevQuestion() {
 }
 
 function nextQuestion() {
-    if (currentQ < questions.length - 1) {
+    if (currentQ < activeQuestions.length - 1) {
         currentQ++;
         loadQuestion();
     } else {
@@ -2146,8 +2448,8 @@ function nextQuestion() {
 function confirmSubmitQuiz() {
     const unans = userAnswers.filter(a => a === null).length;
     const flagCount = flaggedQuestions.filter(f => f === true).length;
-    
-    let msg = "શું આપ ખરેખર કસોટી સબમિટ કરવા માંગો છો?";
+
+    let msg = "શું આપ ખરેખર આ તબક્કાની કસોટી સબમિટ કરવા માંગો છો?";
     if (unans > 0 || flagCount > 0) {
         msg = `ધ્યાન આપો:
 - ${unans} પ્રશ્નોના ઉત્તર બાકી છે.
@@ -2155,7 +2457,7 @@ function confirmSubmitQuiz() {
 
 શું આપ કસોટી સબમિટ કરવા માંગો છો?`;
     }
-    
+
     if (confirm(msg)) {
         submitQuiz();
     }
@@ -2171,15 +2473,16 @@ function submitQuiz() {
 
     let score = 0;
     let wrongIndices = [];
-    questions.forEach((q, i) => {
+    activeQuestions.forEach((q, i) => {
         if (userAnswers[i] === q.ans) {
             score++;
         } else {
             wrongIndices.push(i);
         }
     });
-    const percent = ((score / questions.length) * 100).toFixed(2);
+    const percent = ((score / activeQuestions.length) * 100).toFixed(2);
     const flagCount = flaggedQuestions.filter(f => f === true).length;
+    const rangeText = `${startIndex + 1} થી ${startIndex + activeQuestions.length}`;
 
     document.getElementById("quizScreen").style.display = "none";
     document.getElementById("resultScreen").style.display = "block";
@@ -2187,23 +2490,24 @@ function submitQuiz() {
     document.getElementById("resName").innerText = studentName;
     document.getElementById("resPhone").innerText = studentPhone;
     document.getElementById("resTime").innerText = `${mins}m ${secs}s`;
-    document.getElementById("resScore").innerText = `${score} / ${questions.length}`;
-    document.getElementById("resPercent").innerText = `${percent}% ગુણાંક`;
+    document.getElementById("resScore").innerText = `${score} / ${activeQuestions.length}`;
+    document.getElementById("resPercent").innerText = `${percent}% (પ્રશ્ન ${rangeText})`;
     document.getElementById("resCorrectCount").innerText = score;
-    document.getElementById("resWrongCount").innerText = questions.length - score;
+    document.getElementById("resWrongCount").innerText = activeQuestions.length - score;
     document.getElementById("resFlagCount").innerText = flagCount;
 
     // ૧. માત્ર ખોટા પડેલા પ્રશ્નો રેન્ડર કરવા
     renderWrongQuestions(wrongIndices);
 
-    // ૨. આપેલા જવાબો સાથેનું સંપૂર્ણ પ્રશ્નપત્ર
+    // ૨. આપેલા જવાબો સાથેનું પ્રશ્નપત્ર
     renderFullAnswerKey();
 
     // ૩. મૂળ પ્રશ્નપત્ર (Blank Question Paper)
     renderBlankPaper();
 
-    // ૪. Apps Script માટે HTML રિવ્યુ પેક કરવો
-    prepareAndSendBackendResult(score, percent, formattedTime);
+    // ૪. Apps Script માં પરિણામ સેવ કરી સંયુક્ત સ્થિતિ બતાવવી
+    prepareAndSendBackendResult(score, percent, formattedTime, elapsed, rangeText);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function switchResultTab(tabName) {
@@ -2235,15 +2539,15 @@ function renderWrongQuestions(wrongIndices) {
         container.innerHTML = `
             <div style="text-align: center; padding: 35px; background: var(--container-bg); border-radius: 12px; border: 2px solid #10b981;">
                 <i class="fa-solid fa-circle-check fa-3x" style="color: #10b981; margin-bottom: 12px;"></i>
-                <h3 style="color: #065f46; font-size: 18px;">અભિનંદન! તમારો એક પણ પ્રશ્ન ખોટો પડ્યો નથી!</h3>
-                <p style="color: var(--subheading-color); font-size: 13.5px; margin-top: 6px;">આપે ૧૦૦ માંથી ૧૦૦ સંપૂર્ણ ગુણ મેળવી શ્રેષ્ઠ પ્રદર્શન કરેલ છે.</p>
+                <h3 style="color: #065f46; font-size: 18px;">અભિનંદન! આ તબક્કામાં તમારો એક પણ પ્રશ્ન ખોટો પડ્યો નથી!</h3>
+                <p style="color: var(--subheading-color); font-size: 13.5px; margin-top: 6px;">આપે ${activeQuestions.length} માંથી ${activeQuestions.length} સંપૂર્ણ ગુણ મેળવી શ્રેષ્ઠ પ્રદર્શન કરેલ છે.</p>
             </div>
         `;
         return;
     }
 
     wrongIndices.forEach((i) => {
-        const q = questions[i];
+        const q = activeQuestions[i];
         const userChoiceText = userAnswers[i] !== null ? q.options[userAnswers[i]] : "જવાબ આપ્યો નથી (ખાલી છોડેલ)";
         const correctChoiceText = q.options[q.ans];
 
@@ -2270,15 +2574,14 @@ function renderFullAnswerKey() {
     const container = document.getElementById("allAnswersList");
     container.innerHTML = "";
 
-    questions.forEach((q, i) => {
+    activeQuestions.forEach((q, i) => {
         const isCorrect = (userAnswers[i] === q.ans);
         const userChoiceText = userAnswers[i] !== null ? q.options[userAnswers[i]] : "જવાબ આપ્યો નથી";
-        const correctChoiceText = q.options[q.ans];
 
         const item = document.createElement("div");
         item.className = "review-item " + (isCorrect ? "is-correct" : "is-wrong");
         item.innerHTML = `
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px; gap:8px;">
                 <span style="font-weight: 800; font-size: 15px; white-space: pre-wrap; tab-size: 4;">${q.q}</span>
                 <span style="font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 6px; background:${isCorrect ? '#10b981' : '#ef4444'}; color:white; white-space:nowrap;">
                     ${isCorrect ? '✅ સાચો' : '❌ ખોટો'}
@@ -2307,12 +2610,12 @@ function renderBlankPaper() {
     const container = document.getElementById("blankQuestionsList");
     container.innerHTML = `
         <div style="background: var(--card-gradient); padding: 14px; border-radius: 10px; margin-bottom: 14px; border: 1.5px solid var(--border-color); text-align: center;">
-            <h3 style="color: var(--heading-color); font-size: 16px; font-weight: 800;">📝 મૂળ પ્રશ્નપત્ર (Offline / Practice View)</h3>
+            <h3 style="color: var(--heading-color); font-size: 16px; font-weight: 800;">📝 મૂળ પ્રશ્નપત્ર (પ્રશ્ન ${startIndex + 1} થી ${startIndex + activeQuestions.length})</h3>
             <p style="color: var(--subheading-color); font-size: 12.5px;">આ પ્રશ્નપત્રમાં કોઈપણ જવાબ ટીક કરેલ નથી. તમે સ્વ-અધ્યયન કે પુનરાવર્તન માટે તેનો ઉપયોગ કરી શકો છો.</p>
         </div>
     `;
 
-    questions.forEach((q, i) => {
+    activeQuestions.forEach((q) => {
         const box = document.createElement("div");
         box.className = "blank-q-card";
         box.innerHTML = `
@@ -2329,10 +2632,31 @@ function renderBlankPaper() {
     });
 }
 
-function prepareAndSendBackendResult(score, percent, formattedTime) {
+function updateCumulativeBanner(cumScoreText, remainingQ, overallStatus) {
+    const box = document.getElementById("cumulativeStatusBox");
+    const nextBtn = document.getElementById("continueNextPhaseBtn");
+
+    if (remainingQ <= 0) {
+        box.innerHTML = `
+            🏆 <strong>સંપૂર્ણ ટેસ્ટ (૧૦૦%) પૂર્ણ!</strong><br>
+            કુલ સંયુક્ત ગુણ: <strong style="color:#10b981; font-size:16px;">${cumScoreText}</strong> &nbsp;|&nbsp; ફાઇનલ સ્થિતિ: <strong style="color:#2563eb;">${overallStatus}</strong>
+        `;
+        nextBtn.innerHTML = (questions.length <= 50)
+            ? '<i class="fa-solid fa-rotate-right"></i> ફરીથી પ્રેક્ટિસ ટેસ્ટ આપો'
+            : '<i class="fa-solid fa-rotate-right"></i> ફરીથી પ્રેક્ટિસ માટે સેટઅપ પર જાઓ';
+    } else {
+        box.innerHTML = `
+            📊 <strong>અત્યાર સુધીની કુલ પ્રગતિ:</strong> સંયુક્ત ગુણ: <strong style="color:#0f766e;">${cumScoreText}</strong> &nbsp;|&nbsp; બાકી પ્રશ્નો: <strong style="color:#ef4444;">${remainingQ}</strong><br>
+            <span style="font-size: 12.5px; color: var(--subheading-color);">બધા જ ${questions.length} પ્રશ્નો પૂરા થયા પછી આખા ટેસ્ટની ફાઇનલ ટકાવારી Google Sheet માં બતાવવામાં આવશે.</span>
+        `;
+        nextBtn.innerHTML = `<i class="fa-solid fa-forward"></i> આગળના બાકી પ્રશ્નો (${remainingQ}) નો ટેસ્ટ આપો`;
+    }
+}
+
+function prepareAndSendBackendResult(score, percent, formattedTime, elapsedSeconds, rangeText) {
     let emailReviewHtml = "";
-    
-    questions.forEach((q, i) => {
+
+    activeQuestions.forEach((q, i) => {
         const isCorrect = (userAnswers[i] === q.ans);
         const userChoiceText = userAnswers[i] !== null ? q.options[userAnswers[i]] : "જવાબ આપ્યો નથી";
         const correctChoiceText = q.options[q.ans];
@@ -2352,10 +2676,16 @@ function prepareAndSendBackendResult(score, percent, formattedTime) {
         `;
     });
 
+    const localCompleted = Math.min(questions.length, startIndex + activeQuestions.length);
+    const localRemaining = Math.max(0, questions.length - localCompleted);
+    const localCumCorrect = (isFreshRestart ? 0 : prevCorrectCount) + score;
+    const localCumText = `${localCumCorrect} / ${localCompleted}`;
+    const localStatus = localRemaining === 0
+        ? `પૂર્ણ ✅ (${((localCumCorrect / questions.length) * 100).toFixed(2)}%)`
+        : `ચાલુ (${localRemaining} બાકી)`;
+
     fetch(SCRIPT_URL, {
         method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain" },
         body: JSON.stringify({
             action: "submitResult",
             dateTime: new Date().toLocaleString('gu-IN', { timeZone: 'Asia/Kolkata' }),
@@ -2363,14 +2693,31 @@ function prepareAndSendBackendResult(score, percent, formattedTime) {
             phone: studentPhone,
             email: studentEmail,
             timeTaken: formattedTime,
-            score: `${score} / ${questions.length}`,
+            elapsedSeconds: elapsedSeconds,
+            score: `${score} / ${activeQuestions.length}`,
+            batchScore: score,
             percentage: `${percent}%`,
-            subject: "ડી.એલ.એડ્. દ્વિતીય વર્ષ — કોર્સ : 2 (બ) વૈવિધ્ય, જાતિ અને સમાવેશી શિક્ષણ",
+            totalQuestions: questions.length,
+            selectedQuestions: activeQuestions.length,
+            questionRange: rangeText,
+            isFreshRestart: isFreshRestart,
+            subject: TEST_SUBJECT,
             detailedReviewHtml: emailReviewHtml,
-            repoName: "final",
-            testFileName: "sy2b.html",
-            testUploadDate: "2026-12-02"
+            repoName: REPO_NAME,
+            testFileName: TEST_FILE_NAME,
+            testUploadDate: TEST_UPLOAD_DATE
         })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data && data.status === "success") {
+            updateCumulativeBanner(data.cumulativeScore || localCumText, Number(data.remainingQuestions ?? localRemaining), data.overallStatus || localStatus);
+        } else {
+            updateCumulativeBanner(localCumText, localRemaining, localStatus);
+        }
+    })
+    .catch(() => {
+        updateCumulativeBanner(localCumText, localRemaining, localStatus);
     });
 }
 </script>
